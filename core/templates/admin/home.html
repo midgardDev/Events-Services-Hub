@@ -1,0 +1,219 @@
+{% extends 'admin/base.html' %}
+
+{% load static %}
+
+{% block title %}Home - Local Events and Services Hub{% endblock %}
+
+{% block content %}
+<div class="container my-5" data-aos="fade-down" data-aos-duration="1200">
+<!-- Hero Section -->
+<div class="hero-section text-white text-center d-flex align-items-center justify-content-center" style="background-image: url('{% static 'images/pi5.png' %}'); height: 60vh; background-size: cover; background-position: center;">
+    <div class="bg-dark bg-opacity-50 p-5 rounded" style="width: 100%; height: 100%;">
+        <h1 class="display-4 fw-bold">Welcome to Local Events & Services Hub</h1>
+        <p class="lead">Connecting you to trusted services and exciting local events in your area</p>
+        <a href="#featured-content" class="btn btn-outline-light mt-3">Explore Now</a>
+
+        <!-- Search Form -->
+        <form action="{% url 'search' %}" method="GET" class="mt-4">
+          <div class="input-group">
+              <input type="text" 
+                     name="q" 
+                     class="form-control" 
+                     placeholder="Search services or events..."
+                     value="{{ request.GET.q }}">
+              <button type="submit" class="btn btn-primary">
+                  <i class="bi bi-search"></i> Search
+              </button>
+          </div>
+          
+          <div class="row mt-2 g-2">
+              <div class="col-md-5">
+                  <select class="form-select" name="type">
+                      <option value="services">Services</option>
+                      <option value="events">Events</option>
+                      <option value="all">Both</option>
+                  </select>
+              </div>
+              <div class="col-md-5">
+                  <select class="form-select" name="category">
+                      <option value="">All Categories</option>
+                      {% for category in categories %}
+                      <option value="{{ category.id }}">{{ category.name }}</option>
+                      {% endfor %}
+                  </select>
+              </div>
+              <div class="col-md-2">
+                <button type="submit" class="btn btn-primary">
+                  <i class="bi bi-search"></i> Search
+              </button>
+              </div>
+          </div>
+      </form>
+
+    </div>
+</div>
+</div>
+
+<!-- About / Mission Section -->
+<div class="container my-5" id="about" data-aos="fade-up" data-aos-duration="1200">
+    <div class="row align-items-center">
+        <div class="col-md-6 mb-4 mb-md-0">
+            <img src="{% static 'images/pi3.png' %}" alt="About Us" class="img-fluid rounded shadow">
+        </div>
+        <div class="col-md-6">
+            <h2 class="fw-bold">Our Mission</h2>
+            <p class="lead">
+                At Local Events & Services Hub, we aim to bridge the gap between community members and trusted local service providers. From exciting events to professional services, we bring everything closer to your neighborhood. Discover, connect, and engage with your local community like never before.
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Featured Services Section -->
+{% if services %}
+<div class="container my-5" id="featured-services" data-aos="zoom-in-up" data-aos-duration="1200">
+    <div class="text-center mb-4">
+        <h2 class="fw-bold">Explore Trusted Services</h2>
+        <p class="lead">Discover professional services available in your area</p>
+    </div>
+    <div class="row">
+        {% for service in services|slice:":6" %}
+        <div class="col-md-4 mb-4" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:1 }}00"> 
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title fw-bold">{{ service.business_name }}</h5>
+                    <p class="card-text">{{ service.description|truncatechars:100 }}</p>
+                    <p><i class="bi bi-geo-alt-fill"></i> <strong>Location:</strong> {{ service.location }}</p>
+                    <a href="{% url 'service_detail' service.id %}" class="btn btn-outline-primary btn-sm">View Details</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="text-center mt-3">
+        <a href="{% url 'all_services' %}" class="btn btn-primary">View All Services</a>
+    </div>
+</div>
+{% endif %}
+
+<!-- Featured Events Section -->
+{% if events %}
+<div class="container my-5" id="featured-events" data-aos="zoom-in-up" data-aos-duration="1200">
+    <div class="text-center mb-4">
+        <h2 class="fw-bold">Upcoming Events Near You</h2>
+        <p class="lead">Dont miss out on exciting local happenings</p>
+    </div>
+    <div class="row">
+        {% for event in events|slice:":6" %}
+        <div class="col-md-4 mb-4" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:1 }}00">
+            <div class="card h-100 shadow-sm">
+              <div class="card-header position-relative">
+                <span class="badge bg-{% if event.is_past %}secondary
+                {% else %}success{% endif %} position-absolute top-0 end-0 m-2">
+              {% if event.is_past %}
+                <i class="bi bi-check-circle"></i> Completed
+              {% else %}
+                <i class="bi bi-arrow-up-circle"></i> Upcoming
+              {% endif %}
+              </span>
+              </div>
+              {% if event.image %}
+              <img src="{{ event.image.url }}" class="card-img-top" alt="{{ event.title }}"
+              style="height: 180px; object-fit: cover;">
+              {% else %}
+              <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 180px;">
+                <i class="bi bi-calendar-event display-4 text-muted"></i>
+            </div>
+              {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title fw-bold">{{ event.title }}</h5>
+                    <p class="card-text">{{ event.description|truncatechars:100 }}</p>
+                    <p><i class="bi bi-geo-alt-fill"></i> <strong>Location:</strong> {{ event.location }}</p>
+                    <p><i class="bi bi-calendar-fill"></i> <strong>Date:</strong>{{ event.date }}</p>
+                    <p><i class="bi bi-clock-fill"></i> <strong>Start Time:</strong> {{ event.start_time }}</p>
+                    <a href="{% url 'event_detail' event.id %}" class="btn btn-outline-success btn-sm">View Details</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="text-center mt-3">
+        <a href="{% url 'all_events' %}" class="btn btn-success">View All Events</a>
+    </div>
+</div>
+{% endif %}
+
+<!----Reviews Section ------>
+
+<section class="py-5 bg-light" data-aos="fade-up" data-aos-duration="1200">
+    <div class="container">
+      <h2 class="text-center mb-4">What People Are Saying</h2>
+      <div class="row">
+        {% for review in reviews %}
+        <div class="col-md-4 mb-4" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:1 }}00">
+          <div class="card shadow-sm h-100">
+            <div class="card-body">
+              <h5 class="card-title">
+                {{ review.user.username|default:"Anonymous" }}
+              </h5>
+              <p class="text-warning mb-2">
+                {% for i in "12345"|slice:":review.rating"|make_list %}
+                  <i class="bi bi-star-fill"></i>
+                {% endfor %}
+              </p>
+              <p class="card-text">
+                {{ review.comment|truncatewords:20 }}
+              </p>
+              <small class="text-muted">
+                Related to: 
+                {% if review.service %}
+                  <a href="{% url 'service_detail' review.service.id %}">{{ review.service.name }}</a>
+                {% elif review.event %}
+                  <a href="{% url 'event_detail' review.event.id %}">{{ review.event.title }}</a>
+                {% else %}
+                  Unknown
+                {% endif %}
+              </small>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+<!-- ======= Call to Action Section ======= -->
+<section class="py-5 bg-primary text-white" data-aos="fade-up">
+  <div class="container text-center">
+    <h2 class="fw-bold mb-3">Ready to Connect and Explore?</h2>
+    <p class="lead mb-4">Join our local network to discover services, attend events, and get in touch with us today.</p>
+
+    <div class="d-flex flex-wrap justify-content-center gap-3 mb-4">
+      <a href="{% url 'all_services' %}" class="btn btn-outline-light btn-lg px-4">Explore Services</a>
+      <a href="{% url 'all_events' %}" class="btn btn-outline-light btn-lg px-4">Browse Events</a>
+    </div>
+
+    <p class="mb-2 mt-4 fw-semibold">Connect with us:</p>
+
+    <div class="d-flex justify-content-center gap-4" data-aos="zoom-in-up">
+      <a href="https://facebook.com" class="text-white fs-4 cta-social-link" target="_blank" aria-label="Facebook">
+        <i class="bi bi-facebook"></i>
+      </a>
+      <a href="https://twitter.com" class="text-white fs-4 cta-social-link" target="_blank" aria-label="Twitter">
+        <i class="bi bi-twitter"></i>
+      </a>
+      <a href="https://instagram.com" class="text-white fs-4 cta-social-link" target="_blank" aria-label="Instagram">
+        <i class="bi bi-instagram"></i>
+      </a>
+      <a href="https://linkedin.com" class="text-white fs-4 cta-social-link" target="_blank" aria-label="LinkedIn">
+        <i class="bi bi-linkedin"></i>
+      </a>
+      <a href="mailto:info@example.com" class="text-white fs-4 cta-social-link" target="_blank" aria-label="Email">
+        <i class="bi bi-envelope-fill fs-4"></i>
+      </a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+

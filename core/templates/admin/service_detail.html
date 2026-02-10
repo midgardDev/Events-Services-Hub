@@ -1,0 +1,21 @@
+{% extends 'admin/base.html' %}
+{% block title %}{{ service.name }} Details{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h2 class="mb-3">{{ service.business_name }}</h2>
+    <p><strong>Service Name:</strong> {{ service.name }}</p>
+    <p><strong>Description:</strong> {{ service.description }}</p>
+    <p><strong>Location:</strong> {{ service.location }}</p>
+    <p><strong>Phone:</strong> {{ service.phone }}</p>
+    <p><strong>Email:</strong> {{ service.contact_email }}</p>
+    <p><strong>Category:</strong> {{ service.category.name }}</p>
+    <p><strong>Posted by:</strong> {{ service.user.username }}</p>
+</div>
+<div class="text-center mt-4">
+    <a href="{% url 'home' %}" class="btn btn-primary">
+        <i class="bi bi-arrow-left"></i> Back to Home
+    </a>
+</div>
+{% endblock %}
+

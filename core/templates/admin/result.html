@@ -1,0 +1,77 @@
+{% extends 'admin/base.html' %}
+{% load param_replace %}
+
+{% block content %}
+<div class="container my-5">
+    <h2 class="mb-4">Search Results for "{{ query }}"</h2>
+    
+    <!-- Filters Badges -->
+    <div class="mb-4">
+        {% if selected_category %}
+        <span class="badge bg-primary me-2">
+            Category: {% for cat in categories %}{% if cat.id == selected_category %}{{ cat.name }}{% endif %}{% endfor %}
+        </span>
+        {% endif %}
+        {% if selected_location %}
+        <span class="badge bg-primary me-2">
+            Location: {{ selected_location }}
+        </span>
+        {% endif %}
+    </div>
+
+    <!-- Results Tabs -->
+    <ul class="nav nav-tabs mb-4">
+        <li class="nav-item">
+    <a class="nav-link {% if search_type == 'all' %}active{% endif %}" 
+       href="?type=all&page=1{% if query %}&q={{ query }}{% endif %}{% if location %}&location={{ location }}{% endif %}">
+       All Results
+    </a>
+</li>
+        <li class="nav-item">
+            <a class="nav-link {% if search_type == 'services' %}active{% endif %}" 
+               href="?{% param_replace type='services' page=1 %}">
+               Services ({{ services.paginator.count }})
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if search_type == 'events' %}active{% endif %}" 
+               href="?{% param_replace type='events' page=1 %}">
+               Events ({{ events.paginator.count }})
+            </a>
+        </li>
+    </ul>
+
+    <!-- Results Display -->
+    {% if search_type == 'all' or search_type == 'services' %}
+    <div class="mb-5">
+        <h4>Services</h4>
+        <div class="row">
+            {% for service in services %}
+            <!-- Service Card (same as home.html) -->
+            {% empty %}
+            <div class="col-12">
+                <div class="alert alert-info">No services found</div>
+            </div>
+            {% endfor %}
+        </div>
+        {% include 'admin/_pagination.html' with results=services %}
+    </div>
+    {% endif %}
+    
+    {% if search_type == 'all' or search_type == 'events' %}
+    <div class="mb-5">
+        <h4>Events</h4>
+        <div class="row">
+            {% for event in events %}
+            <!-- Event Card (same as home.html) -->
+            {% empty %}
+            <div class="col-12">
+                <div class="alert alert-info">No events found</div>
+            </div>
+            {% endfor %}
+        </div>
+        {% include 'admin/_pagination.html' with results=events %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

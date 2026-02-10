@@ -1,0 +1,21 @@
+{% extends 'admin/base.html' %}
+
+{% block content %}
+<div class="container my-5">
+    <h2 class="mb-4">{{ event.title }}</h2>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <p><strong>Description:</strong><br>{{ event.description }}</p>
+            <p><strong>Location:</strong> {{ event.location }}</p>
+            <p><strong>Start Time:</strong> {{ event.start_time }}</p>
+            <p><strong>End Time:</strong> {{ event.end_time }}</p>
+            <p><strong>Category:</strong> {{ event.category.name }}</p>
+            <p><strong>Organizer:</strong> {{ event.organizer.username }}</p>
+            <p><small class="text-muted">Posted on: {{ event.created_at|date:"F d, Y" }}</small></p>
+        </div>
+    </div>
+
+    <a href="{% url 'all_events' %}" class="btn btn-secondary mt-3">Back to All Events</a>
+</div>
+{% endblock %}

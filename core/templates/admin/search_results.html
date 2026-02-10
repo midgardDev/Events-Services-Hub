@@ -1,0 +1,67 @@
+{% extends 'admin/base.html' %}
+{% block title %}Search Results{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h2 class="mb-4" style="text-align: center;">
+        Search Results 
+        {% if request.GET.q %}for "<span class="text-primary">{{ request.GET.q }}</span>"{% endif %}
+    </h2>
+
+    <!-- Services Results -->
+    {% if services %}
+        <!--<h4 class="mt-4 mb-3">Services</h4>-->
+        <div class="row">
+            {% for service in services %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold">{{ service.business_name }}</h5>
+                        <p class="card-text">{{ service.description|truncatechars:100 }}</p>
+                        <p class="mb-1"><i class="bi bi-geo-alt"></i> {{ service.location }}</p>
+                        <p class="mb-1"><i class="bi bi-tag"></i> {{ service.category.name }}</p>
+                        <a href="{% url 'service_detail' service.id %}" class="btn btn-outline-primary mt-2">View Details</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">No services found matching your search.</div>
+    {% endif %}
+
+    <!-- Events Results -->
+    {% if events %}
+        <h4 class="mt-5 mb-3">Events</h4>
+        <div class="row">
+            {% for event in events %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold">{{ event.title }}</h5>
+                        <p class="card-text">{{ event.description|truncatechars:100 }}</p>
+                        <p class="mb-1"><i class="bi bi-geo-alt"></i> {{ event.location }}</p>
+                        <p class="mb-1"><i class="bi bi-calendar"></i> {{ event.start_time|date:"M d, Y" }}</p>
+                        <a href="{% url 'event_detail' event.id %}" class="btn btn-outline-success mt-2">View Details</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">No events found matching your search.</div>
+    {% endif %}
+
+    <!-- No Results at All -->
+    {% if not services and not events %}
+        <div class="alert alert-warning">
+            No results found. Try different search terms.
+        </div>
+        <div class="text-center mt-4">
+            <a href="{% url 'home' %}" class="btn btn-primary">
+                <i class="bi bi-arrow-left"></i> Back Home
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

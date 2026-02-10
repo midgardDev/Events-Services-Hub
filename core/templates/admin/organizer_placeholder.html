@@ -1,0 +1,163 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block content %}
+{% if messages %}
+<div class="container mt-3">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+<div class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="bi bi-calendar-event text-success"></i> Event Management
+        </h2>
+        <a href="{% url 'create_event' %}" class="btn btn-success">
+            <i class="bi bi-plus-circle"></i> Create Event
+        </a>
+    </div>
+
+    <!----- Search Form ------->
+<div class="card shadow mb-0">
+    <div class="card-header bg-light">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h5 class="mb-0">Upcoming Events</h5>
+            </div>
+            <div class="col-md-6 text-end">
+                <!------ Export report -------->
+                <a href="{% url 'event_report' %}" class="btn btn-danger me-2" target="_blank">
+                    <i class="bi bi-file-earmark-pdf"></i> Export PDF
+                </a>
+                
+                <!------ Search Form ------->
+                <form method="GET" action="{% url 'organizer_redirect' %}"
+                class="d-inline-flex">
+            <input type="text"
+            name="q"
+            class="form-control"
+            placeholder="Search events..."
+            value="{{ request.GET.q }}">
+            <button type="submit" class="btn btn-primary ms-2">
+                <i class="bi bi-search"></i>
+            </button>
+            {% if request.GET.q %}
+            <a href="{% url 'organizer_redirect' %}" class="btn btn-outline-secondary ms-2">
+                <i class="bi bi-x-circle"></i>Clear
+            </a>
+            {% endif %}
+            </form>
+            </div>
+        </div>
+    </div>
+  </div> 
+
+        <div class="card-body">
+            <div class="row">
+                {% for event in upcoming_events %}
+                <div class="col-md-4 mb-3" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:1 }}00">
+                    <div class="card h-100">
+                        <div class="card-header position-relative">
+                        <span class="badge bg-{% if event.is_past %}secondary{% else %}success{% endif %} position-absolute top-0 end-0 m-2">
+                            {% if event.is_past %}
+                                <i class="bi bi-check-circle"></i> Completed
+                            {% else %}
+                                <i class="bi bi-arrow-up-circle"></i> Upcoming
+                            {% endif %}
+                        </span>
+                        </div>
+                        {% if event.image %}
+                        <img src="{{ event.image.url }}" class="card-img-top" alt="{{ event.title }}" style="height:180px; object-fit: cover;">
+                        {% else %}
+                        <img src="{% static 'images/background.jpg' %}" class="card-img-top" alt="Event placeholder" style="height: 180px; object-fit: cover;">
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title">{{ event.title }}</h5>
+                            <p class="card-text">
+                                <i class="bi bi-calendar"></i> {{ event.date|date:"M d, Y" }}<br>
+                                <i class="bi bi-clock"></i> {{ event.start_time|time:"H:i" }} - {{ event.end_time|time:"H:i" }}<br>
+                                <i class="bi bi-geo-alt"></i> {{ event.location }}<br>
+                                <i class="bi bi-text-paragraph"></i>
+                                <span class="text-muted">{{ event.description|truncatechars:100 }}</span>
+                            </p>
+                            <div class="d-flex justify-content-between">
+                                <a href="{% url 'edit_event' event.id %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil"></i> Edit
+                                </a>
+                                <button type="button" 
+                                        class="btn btn-sm btn-outline-danger" 
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#deleteModal{{ event.id }}">
+                                    <i class="bi bi-trash"></i> Delete
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Delete Modal -->
+                <div class="modal fade" id="deleteModal{{ event.id }}" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header bg-danger text-white">
+                                <h5 class="modal-title">
+                                    <i class="bi bi-exclamation-triangle"></i> Confirm Deletion
+                                </h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p>Are you sure you want to delete <strong>{{ event.title }}</strong>?</p>
+                                <ul class="text-danger">
+                                    <li>This will remove all associated data</li>
+                                    <li>Action cannot be undone</li>
+                                </ul>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                    <i class="bi bi-x-circle"></i> Cancel
+                                </button>
+                                <form action="{% url 'delete_event' event.id %}" method="POST">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-danger">
+                                        <i class="bi bi-trash"></i> Delete Permanently
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            
+                {% empty %}
+                <div class="col-12">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> No upcoming events.
+                        <a href="{% url 'create_event' %}" class="alert-link">Create your first event</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card shadow">
+        <div class="card-body text-center">
+            <h5 class="mb-3">Quick Actions</h5>
+            <div class="d-flex justify-content-center gap-3">
+                <button class="btn btn-outline-primary">
+                    <i class="bi bi-ticket-perforated"></i> Sell Tickets
+                </button>
+                <button class="btn btn-outline-secondary">
+                    <i class="bi bi-people"></i> Invite Attendees
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

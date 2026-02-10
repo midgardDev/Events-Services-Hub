@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+{% load static %}
+    <style>
+        @page { size: letter; margin: 1cm; }
+        body { font-family: Arial, Helvetica, sans-serif; }
+        h1 { color: #2c3e50; text-align: center; border-bottom: 3px solid #3498db; padding-bottom: 15px; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        th { background-color: #3498db; color: white; text-transform: uppercase; font-size: 0.9rem; }
+        td { border: 1px solid #ddd; padding: 8px; }
+        tr:nth-child(even) { background-color: #f8f9fa; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .logo { text-align: center; margin-bottom: 20px; }
+        .footer { margin-top: 30px; font-size: 0.8em; text-align: right; }
+        .watermark {
+            position: fixed;
+            opacity: 0.1;
+            z-index: -1;
+            background: url('{% static "images/pi5.png" %}');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="watermark"></div>
+    <div class="header">
+        <img src="{% static 'images/bac2.png' %}" style="height: 80px; margin-bottom: 10px;">
+        <h1>SERVICE PROVIDER REPORT</h1>
+    </div>
+    <div class="logo">
+        <h1><strong>{{ provider.username }}'s Service Report</strong></h1>
+    </div>
+    
+    <div style="font-family: Arial; background: #e7f5fe; border-left: 4px solid #3498db; padding: 10px; margin-bottom: 20px;">
+        <strong>Note:</strong> Report generated for {{ provider.user.username }} on {{ generated_on|date:"M d, Y" }}
+    </div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Service</th>
+                <th>Business</th>
+                <th>Category</th>
+                <th>Contact</th>
+                <th>Location</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for service in services %}
+            <tr>
+                <td>{{ service.name }}</td>
+                <td>{{ service.business_name }}</td>
+                <td>{{ service.category.name }}</td>
+                <td>
+                    {{ service.phone }}<br>
+                    {{ service.contact_email }}
+                </td>
+                <td>{{ service.location }}</td>
+                <td>{% if service.is_active %}Active{% else %}Inactive{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="footer">
+        Page <pdf:pagenumber> of <pdf:pagecount><br>
+        Generated on {{ generated_on|date:"M d, Y H:i" }}
+    </div>
+</body>
+</html>

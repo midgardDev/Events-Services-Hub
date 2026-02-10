@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+{% load static %}
+    <style>
+        @page { size: letter; margin: 1cm; }
+        body { font-family: Arial, Helvetica, sans-serif; }
+        h1 { color: #2c3e50; text-align: center; border-bottom: 3px solid #3498db; padding-bottom: 15px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #ddd; padding: 8px; }
+        th { background-color: #f2f2f2; }
+        .logo { text-align: center; margin-bottom: 20px; }
+        .footer { margin-top: 30px; font-size: 0.8em; text-align: right; }
+        table{
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        th {
+            background-color: #3498db;
+            color: white;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+        tr:nth-child(even){
+            background-color: #f8f9fa;
+        }
+        tr:hover{
+            background-color: #e9f7fe;
+        }
+        .watermark {
+            position: fixed;
+            opacity: 0.1;
+            z-index: -1;
+            background: url('{% static "images/pi5.png" %}');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+        }
+        body::after{
+            content: "";
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            background: url('{% static "images/pi1.png" %}');
+            opacity: 0.1;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+    </style>
+
+</head>
+<body>
+    <div class="watermark">
+    <div class="header" style="text-align: center; margin-bottom: 30px;">
+        <img src="{% static 'images/bac.png' %}" alt="image" style="height: 80px; margin-bottom: 10px;">
+        <h1 style=" margin-top: 0;">
+            EVENT MANAGEMENT REPORT
+        </h1>
+    </div>
+    <div class="logo">
+        <h1><strong>{{ organizer.username }}'s Events Report</strong></h1>
+    </div>
+    <div class="alert alert-info" style="font-family: Arial; background: #e7f5fe; border-left: 4px solid #3498db; padding: 10px;">
+    <strong>Note:</strong> Report generated for internal use only.
+    </div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Event</th>
+                <th>Category</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Location</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for event in events %}
+            <tr>
+                <td>{{ event.title }}</td>
+                <td>{{event.category}}</td>
+                <td>{{ event.date|date:"M d, Y" }}</td>
+                <td>{{ event.start_time|time:"H:i" }} - {{ event.end_time|time:"H:i" }}</td>
+                <td>{{ event.location }}</td>
+                <td>{% if event.is_past %}Completed{% else %}Upcoming{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+
+    
+    <div class="footer">
+        Generated on {{ generated_on|date:"M d, Y H:i" }}
+    </div>
+</body>
+</html>
